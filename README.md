@@ -91,7 +91,7 @@ Spin-down only helps if nothing wakes the disks. `wake sample` reads `/proc/disk
 
 Said plainly, so you can decide how far to trust it:
 
-- It has **never been run against a real Jellyfin server with real clients**. Tests use a fake server that records the calls.
+- It runs live against one real Jellyfin 12.4 server, but a **real prompt and stop on a client has not been confirmed** yet. Tests use a fake server that records the calls.
 - Which client apps honour the on-screen message (`/Sessions/{id}/Message`), the stop command and the go-home command is **unconfirmed**. Some clients may ignore the message; the stop is sent after the grace period either way.
 - The wake report was **not run against real disks**. Parsing is tested with fixture text and a fake `/proc` tree. Only reading the host's `/proc/diskstats` was tried on a real machine, nothing that talks to a drive.
 - Reading `/proc/<pid>/io` and open files needs root; without it the report shows wakes but no suspects.
