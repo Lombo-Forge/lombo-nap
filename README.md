@@ -41,7 +41,7 @@ alice on Living room TV (Some Show - Pilot): no interaction for 171 min, 4 title
    docker compose -f compose.example.yaml exec lombo-nap lombo-nap doctor
    ```
 
-It starts in dry-run mode: it only logs what it would send and stop. Watch the log for a day (`docker compose logs lombo-nap`), then set `LOMBO_NAP_DRY_RUN=false`. The disk wake report is separate and runs on the host, see [setup](docs/setup.md).
+It starts in dry-run mode: it only logs what it would send and stop. Watch the log for a day (`docker compose -f compose.example.yaml logs lombo-nap`), then set `LOMBO_NAP_DRY_RUN=false`. The disk wake report is separate and runs on the host, see [setup](docs/setup.md).
 
 ## Commands
 

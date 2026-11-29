@@ -13,7 +13,7 @@
    on Jellyfin's network, or use the machine's LAN address.
 3. `docker compose -f compose.example.yaml up -d`, then
    `docker compose -f compose.example.yaml exec lombo-nap lombo-nap doctor`. All lines should say `ok`.
-4. Watch `docker compose logs -f lombo-nap` and `lombo-nap plan` for a day. Lines starting with `[dry run] would`
+4. Watch `docker compose -f compose.example.yaml logs -f lombo-nap` and `lombo-nap plan` for a day. Lines starting with `[dry run] would`
    are what it would have done.
 
 `compose.example.yaml` mounts a small volume for `LOMBO_NAP_STATE_FILE` so a restart keeps the counts.
