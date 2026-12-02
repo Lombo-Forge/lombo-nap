@@ -26,6 +26,7 @@ alice on Living room TV (Some Show - Pilot): no interaction for 171 min, 4 title
 - [Settings](#settings)
 - [Plugging it into your own admin page](#plugging-it-into-your-own-admin-page)
 - [The disk wake report](#the-disk-wake-report)
+- [What stays the same in 1.x](#what-stays-the-same-in-1x)
 - [What is not verified](#what-is-not-verified)
 - [FAQ](#faq)
 - [More documentation](#more-documentation)
@@ -86,6 +87,12 @@ What stays on you, if you want it: the page itself and who may use it; a house m
 ## The disk wake report
 
 Spin-down only helps if nothing wakes the disks. `wake sample` reads `/proc/diskstats`, `/proc/mounts`, sysfs, `/proc/<pid>/io` and asks `hdparm -C` for each spinning disk's power state (that call does not wake a disk). When a disk goes from standby to active between two samples, the report lists the processes whose I/O grew in that minute, which container they belong to and which files they hold open on that disk. It is a hint, not proof: Linux does not say which disk a process's bytes went to. Setup: [docs/setup.md](docs/setup.md).
+
+## What stays the same in 1.x
+
+The command names and their options, the `LOMBO_NAP_*` setting names and what they mean, and the limits file and the status document in [docs/contracts.md](docs/contracts.md) will not change in
+1.x. New commands, settings and fields can be added, and a new setting has a default that keeps the old behaviour.
+Something that has to go is named in the release notes of the release before it is removed.
 
 ## What is not verified
 
