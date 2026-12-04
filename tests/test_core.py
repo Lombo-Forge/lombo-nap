@@ -125,3 +125,25 @@ def test_saved_counts_survive_a_restart_but_not_a_long_outage():
     assert core.load_tracks(saved, 50 + core.RESTORE_MAX + 1) == {}
     assert core.load_tracks({"at": 1}, 2) == {}
     assert core.load_tracks("junk", 2) == {}
+
+
+def test_an_app_without_remote_control_is_reported_once_not_asked_or_stopped():
+    def tv(pos, paused=False):
+        return {**session(pos=pos, paused=paused), "SupportsMediaControl": False}
+
+    tracks, acts = poll({}, [tv(0)], 0)
+    for t in range(60, int(LIMIT + 3 * GRACE), 60):
+        tracks, a = poll(tracks, [tv(t)], t)
+        acts += a
+    assert kinds(acts) == ["cannot"]  # no message, no stop that Jellyfin would drop; reported once
+    assert only(tracks).cannot_stop
+    assert core.load_tracks(core.dump_tracks(tracks, LIMIT), LIMIT)["s1"].cannot_stop  # survives a restart
+    tracks, acts = poll(tracks, [tv(LIMIT + 400, paused=True)], LIMIT + 400)
+    assert not only(tracks).cannot_stop  # an interaction starts a fresh count
+    acts = []
+    for t in range(0, int(LIMIT) + 1, 60):
+        tracks, a = poll(tracks if t else {}, [tv(t)], t)
+        acts += a
+    assert kinds(acts) == ["cannot"]
+    tracks, acts = poll(tracks, [session(pos=LIMIT + 60)], LIMIT + 60)
+    assert kinds(acts) == ["message"]  # control came back: asked as usual

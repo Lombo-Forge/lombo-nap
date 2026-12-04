@@ -146,7 +146,13 @@ def run_once(r: Runner, now: float) -> None:
     actions = r.poll(now)
     stopped: list[str] = []
     failed: dict[str, str] = {}  # session id -> label, for stops that did not go through
+    cannot: list[str] = []
     for a in actions:
+        if a.kind == "cannot":
+            print(f"[note] {a}")
+            if not r.cfg.dry_run:
+                cannot.append(a.label)
+            continue
         if r.cfg.dry_run:
             print(f"[dry run] would {a}")
             continue
@@ -165,10 +171,12 @@ def run_once(r: Runner, now: float) -> None:
                 if t:  # keep the session, asked already, and try the stop again after one poll
                     t.prompted_at = now + r.cfg.poll_seconds - r.cfg.grace_seconds
                     r.tracks[a.session_id] = t
-    if r.cfg.webhook_url and (stopped or failed):
+    if r.cfg.webhook_url and (stopped or failed or cannot):
         parts = ["Stopped unattended playback:\n" + "\n".join(stopped)] if stopped else []
         if failed:
             parts.append("Could not stop (will try again):\n" + "\n".join(failed.values()))
+        if cannot:
+            parts.append("Left playing, the app takes no remote control:\n" + "\n".join(cannot))
         notify.send(r.cfg.webhook_url, "\n\n".join(parts))
     r.save(now)
     write_status(r, now)
@@ -218,6 +226,8 @@ def status_cmd(cfg: Config, as_json: bool, now: float | None = None) -> int:
         when = (
             f"asked, stops in {row['stop_in_seconds']} s"
             if row["state"] == "asked"
+            else "due, but the app takes no remote control"
+            if row["state"] == "cannot_stop"
             else f"asked in {row['ask_in_seconds'] // 60} min"
         )
         hours = row["limit_seconds"] / 3600

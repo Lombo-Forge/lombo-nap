@@ -99,13 +99,13 @@ separate command cannot compute them itself.
 | `user` | The Jellyfin user name as the session reports it. |
 | `label` | A line for people: user, device, title. Text from Jellyfin, shown as received. |
 | `paused` | Whether the session was paused at the last round. |
-| `state` | `counting` (not asked yet) or `asked` (the message was sent, waiting for an answer). |
+| `state` | `counting` (not asked yet), `asked` (the message was sent, waiting for an answer) or `cannot_stop` (due, but the client app takes no remote control, so nothing was sent: reported once, counts again after an interaction). A reader should treat other words as unknown. |
 | `quiet_seconds` | Seconds since the last interaction (or since the app first saw the session). |
 | `titles_in_row` | Titles played since the last interaction, this one included. |
 | `limit_seconds` | The limit that applies to this person, in seconds. |
 | `limit_source` | `own` (a name in `limits`) or `default` (the global limit). |
-| `ask_in_seconds` | While `counting`: seconds until the message, `0` if due this round; `null` when `asked`. A long movie allowed to finish pushes this out. |
-| `stop_in_seconds` | While `asked`: seconds until playback is stopped if nobody answers; `null` when `counting`. |
+| `ask_in_seconds` | While `counting`: seconds until the message, `0` if due this round; `null` when `asked` or `cannot_stop`. A long movie allowed to finish pushes this out. |
+| `stop_in_seconds` | While `asked`: seconds until playback is stopped if nobody answers; `null` otherwise. |
 
 The file is written to a temporary name and renamed, mode 0644, so a reader sees the old file or the new one. It holds
 names and titles of what people are watching: restrict the folder if that matters to you. If it cannot be written

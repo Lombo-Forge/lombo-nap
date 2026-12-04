@@ -24,18 +24,18 @@ def build(
     rows: list[dict[str, Any]] = []
     for t in tracks.values():
         own = core.limit_for(t.user, default, user_limits)
-        asked = t.prompted_at is not None
+        asked = t.prompted_at is not None and not t.cannot_stop
         rows.append(
             {
                 "user": t.user,
                 "label": t.label,
                 "paused": t.paused,
-                "state": "asked" if asked else "counting",
+                "state": "cannot_stop" if t.cannot_stop else "asked" if asked else "counting",
                 "quiet_seconds": int(max(0.0, now - t.quiet_since)),
                 "titles_in_row": t.episodes,
                 "limit_seconds": int(own),
                 "limit_source": "own" if t.user.lower() in user_limits else "default",
-                "ask_in_seconds": None if asked else int(max(0.0, core.deadline(t, own, now) - now)),
+                "ask_in_seconds": None if asked or t.cannot_stop else int(max(0.0, core.deadline(t, own, now) - now)),
                 "stop_in_seconds": int(max(0.0, (t.prompted_at or 0.0) + grace_seconds - now)) if asked else None,
             }
         )
