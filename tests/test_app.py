@@ -229,3 +229,19 @@ def test_a_failing_jellyfin_is_retried_at_the_poll_pace_not_every_second(env, fa
     with pytest.raises(KeyboardInterrupt):
         cli.run_loop(r, True, stop_after_two)
     assert slept == [30.0, 30.0]
+
+
+def test_an_app_without_remote_control_gets_no_commands_and_one_alert(env, fake, capsys, tmp_path):
+    status_file = tmp_path / "status.json"
+    cfg = from_env({**env, **LIVE, "LOMBO_NAP_STATUS_FILE": str(status_file)})
+    r = cli.Runner(cfg, Jellyfin(fake.url, "good-key"), 0)
+    for t in range(0, 3900, 100):
+        fake.sessions = [{**session(pos=t), "SupportsMediaControl": False}]
+        cli.run_once(r, t)
+    assert fake.commands() == []
+    assert "[note] cannot ask or stop" in capsys.readouterr().out
+    alerts = [p["body"]["content"] for p in fake.posts() if "content" in p["body"]]
+    assert len(alerts) == 1
+    assert alerts[0].startswith("Left playing, the app takes no remote control:")
+    row = json.loads(status_file.read_text())["sessions"][0]
+    assert (row["state"], row["ask_in_seconds"], row["stop_in_seconds"]) == ("cannot_stop", None, None)

@@ -46,11 +46,12 @@ class Track:
     episodes: int = 1  # titles played since the last interaction, this one included
     label: str = ""
     user: str = ""  # Jellyfin user name, so the right per-person limit is used
+    cannot_stop: bool = False  # due, but the app takes no remote control: reported once, until an interaction
 
 
 @dataclass(frozen=True)
 class Action:
-    kind: str  # "message", "stop" or "home"
+    kind: str  # "message", "stop", "home" or "cannot" (due, but the app takes no remote control: report only)
     session_id: str
     label: str
 
@@ -59,6 +60,7 @@ class Action:
             "message": 'show "Still watching?" on',
             "stop": "stop playback on",
             "home": "send to the home screen:",
+            "cannot": "cannot ask or stop (the app takes no remote control):",
         }[self.kind]
         return f"{what} {self.label}"
 
@@ -86,6 +88,8 @@ def observe(s: dict[str, Any]) -> dict[str, Any] | None:
         "runtime": (item.get("RunTimeTicks") or 0) / TICKS,
         "pos": (ps.get("PositionTicks") or 0) / TICKS,
         "paused": bool(ps.get("IsPaused")),
+        # Jellyfin accepts a stop for an app that takes no remote control, then drops it (Android TV 0.20)
+        "control": s.get("SupportsMediaControl") is not False,
     }
 
 
@@ -153,7 +157,7 @@ def step(
             t = Track(o["item"], o["series"], o["pos"], o["runtime"], o["paused"], now, now, is_movie=o["movie"])
         else:
             if _interaction(t, o, now, (segments or {}).get(o["item"], [])):
-                t.quiet_since, t.prompted_at, t.episodes = now, None, 1
+                t.quiet_since, t.prompted_at, t.episodes, t.cannot_stop = now, None, 1, False
             elif o["item"] != t.item_id:
                 t.episodes += 1
             if o["item"] != t.item_id:
@@ -162,10 +166,18 @@ def step(
         t.label, t.user = o["label"], o["user"]
         out[key] = t
         own = limit_for(t.user, limit, user_limits)
+        if t.cannot_stop:
+            if not o["control"]:
+                continue
+            t.cannot_stop = False  # control came back (a socket reconnected): ask as usual
         if t.prompted_at is None:
             if now >= deadline(t, own, now) or (max_episodes and t.episodes > max_episodes):
-                t.prompted_at = now
-                actions.append(Action("message", key, t.label))
+                if o["control"]:
+                    t.prompted_at = now
+                    actions.append(Action("message", key, t.label))
+                else:
+                    t.cannot_stop = True
+                    actions.append(Action("cannot", key, t.label))
         elif now - t.prompted_at >= grace:
             actions += [Action("stop", key, t.label), Action("home", key, t.label)]
             del out[key]  # a fresh count when something plays again
@@ -186,7 +198,13 @@ def summary(
         quiet = int((now - t.quiet_since) // 60)
         own = limit_for(t.user, limit, user_limits)
         left = int(max(0.0, deadline(t, own, now) - now) // 60)
-        state = "asked, waiting for an answer" if t.prompted_at is not None else f"would be asked in {left} min"
+        state = (
+            "cannot be asked or stopped (the app takes no remote control)"
+            if t.cannot_stop
+            else "asked, waiting for an answer"
+            if t.prompted_at is not None
+            else f"would be asked in {left} min"
+        )
         rest = f"{t.episodes} title(s) in a row, {state} (limit {own / 3600:g} h)"
         lines.append(f"{t.label}: no interaction for {quiet} min, {rest}")
     return lines
@@ -205,6 +223,7 @@ def dump_tracks(tracks: dict[str, Track], now: float) -> dict[str, Any]:
         "episodes",
         "label",
         "user",
+        "cannot_stop",
     )
     return {"at": now, "tracks": {k: {f: getattr(t, f) for f in keep} for k, t in tracks.items()}}
 
@@ -228,6 +247,7 @@ def load_tracks(data: Any, now: float) -> dict[str, Track]:
                 int(v.get("episodes", 1)),
                 str(v.get("label", "")),
                 str(v.get("user", "")),
+                bool(v.get("cannot_stop", False)),
             )
             for k, v in data["tracks"].items()
         }
