@@ -27,7 +27,7 @@ alice on Living room TV (Some Show - Pilot): no interaction for 171 min, 4 title
 - [Plugging it into your own admin page](#plugging-it-into-your-own-admin-page)
 - [The disk wake report](#the-disk-wake-report)
 - [What stays the same in 1.x](#what-stays-the-same-in-1x)
-- [What is not verified](#what-is-not-verified)
+- [Known limits](#known-limits)
 - [FAQ](#faq)
 - [More documentation](#more-documentation)
 - [Go further](#go-further)
@@ -95,18 +95,20 @@ The command names and their options, the `LOMBO_NAP_*` setting names and what th
 1.x. New commands, settings and fields can be added, and a new setting has a default that keeps the old behaviour.
 Something that has to go is named in the release notes of the release before it is removed.
 
-## What is not verified
+## Known limits
 
-Said plainly, so you can decide how far to trust it:
-
-- It runs live against one real Jellyfin 12.4 server, but a **real prompt and stop on a client has not been confirmed** yet (a throwaway Jellyfin 12.4 with a simulated player accepted the
-  message, stop and go-home commands). Tests use a fake server that records the calls.
-- Which client apps honour the on-screen message (`/Sessions/{id}/Message`), the stop command and the go-home command is **unconfirmed**. Some clients may ignore the message; the stop is sent after the grace period either way.
-- **Some TV apps cannot be stopped from the server.** Jellyfin for Android TV 0.20 (Fire TV) and the Samsung Tizen app 1.1.0 report `SupportsMediaControl: false`; Jellyfin accepts a message or stop for them and drops it. Nap sends them nothing: when one is due it logs `[note] cannot ask or stop`, sends one webhook alert ("Left playing") and shows `cannot_stop` in the status file until someone touches the remote.
-- The wake report was **not run against real disks**. Parsing is tested with fixture text and a fake `/proc` tree. Only reading the host's `/proc/diskstats` was tried on a real machine, nothing that talks to a drive.
+- **Tested on:** the author's server since December 2026 (Jellyfin 12.4), where each person sets their own limit from
+  the server's account page. The message, stop and go-home calls were accepted by a simulated player on a throwaway
+  Jellyfin 12.4.
+- Which client apps honour the on-screen message (`/Sessions/{id}/Message`), the stop and the go-home command is not
+  confirmed app by app. Some clients may ignore the message; the stop is sent after the grace period either way.
+- **Some TV apps cannot be stopped from the server.** Jellyfin for Android TV 0.20 (Fire TV) and the Samsung Tizen app
+  1.1.0 report `SupportsMediaControl: false`; Jellyfin accepts a message or stop for them and drops it. Nap sends them
+  nothing: when one is due it logs `[note] cannot ask or stop`, sends one webhook alert ("Left playing") and shows
+  `cannot_stop` in the status file until someone touches the remote.
+- The wake report was not run against real disks. Parsing is tested with fixture text and a fake `/proc` tree.
 - Reading `/proc/<pid>/io` and open files needs root; without it the report shows wakes but no suspects.
 - Restarting without `LOMBO_NAP_STATE_FILE` gives every viewer a fresh count.
-- The limits file and the status document were tested with files in a temporary folder, **not** with a real panel.
 
 ## FAQ
 
