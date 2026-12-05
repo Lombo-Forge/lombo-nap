@@ -13,6 +13,8 @@
 
 For Jellyfin: asks "Still watching?" on a TV that has played for hours with nobody touching it, stops playback if nobody answers, and reports what woke your hard disks from spin-down.
 
+![LomboNap plan and dry-run log: a TV with no interaction for 170 minutes, then the Still watching? prompt, stop and return to the home screen it would send](docs/screenshot.png)
+
 ```text
 $ lombo-nap plan
 alice on Living room TV (Some Show - Pilot): no interaction for 171 min, 4 title(s) in a row, would be asked in 9 min
