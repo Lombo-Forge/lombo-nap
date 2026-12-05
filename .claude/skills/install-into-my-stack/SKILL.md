@@ -19,3 +19,9 @@ disk wake report (it must run on the host).
    `examples/lombo-nap-wake.service` and `.timer` after editing the path, enable the timer, read `sudo lombo-nap wake report` the next day.
 
 Never run it against someone's server without their say-so, and never put their key in a file that is committed.
+
+## More than the basic install
+
+If they want each person sets their own hours from a page of theirs, or a page shows who is about to be asked: follow `docs/contracts.md`, "How a page or panel uses this". Fit it to their project (their web framework, their compose file), add a test on their side, and
+end with that page's checks. Every connection between the apps and a dashboard is mapped in
+https://github.com/Lombo-Forge/lombo/blob/main/docs/integrate.md.
