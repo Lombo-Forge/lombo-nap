@@ -8,7 +8,7 @@ works with.
 
 ## Credits
 
-Add third-party data, fonts, icons and code here, with their licences. Examples to keep when used:
-
-- Cinzel (type for banners): SIL Open Font License 1.1.
-- DB-IP Lite country data: CC BY 4.0, "IP geolocation by DB-IP.com". Download it at run time; never commit the file.
+- Cinzel (type for the banner and icon artwork): SIL Open Font License 1.1.
+- Talks to Jellyfin over its HTTP API, as documented by that project. No Jellyfin code is included.
+- The disk wake report runs `hdparm -C` ([hdparm](https://sourceforge.net/projects/hdparm/), GPL-2.0-or-later or
+  BSD-2-Clause) as a separate program, when it is installed, to read a disk's power state. No hdparm code is included.
