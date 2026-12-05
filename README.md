@@ -30,6 +30,7 @@ alice on Living room TV (Some Show - Pilot): no interaction for 171 min, 4 title
 - [What is not verified](#what-is-not-verified)
 - [FAQ](#faq)
 - [More documentation](#more-documentation)
+- [Go further](#go-further)
 - [Contributing and licence](#contributing-and-licence)
 
 ## Install in a minute
@@ -122,6 +123,17 @@ Said plainly, so you can decide how far to trust it:
 ## More documentation
 
 [Architecture](docs/architecture.md) | [How it works](docs/how-it-works.md) | [Setup](docs/setup.md) | [Contracts](docs/contracts.md) | [Troubleshooting](docs/troubleshooting.md) | [Branding](docs/branding.md)
+
+## Go further
+
+The quick start above is the whole app; nothing here is needed to use it. When you want more:
+
+- **Tune it:** every setting is in [Settings](#settings) and [.env.example](.env.example).
+- **Build it into your own dashboard:** [docs/contracts.md](docs/contracts.md#how-a-page-or-panel-uses-this): each person sets their own hours, and a page shows who is about to be asked.
+- **Change what it does:** open this repository in a coding agent and ask for the change; its `adapt` skill
+  (`.claude/skills/adapt/`) keeps the safety checks in place. How the code is laid out: [docs/architecture.md](docs/architecture.md).
+- **Wire it into a whole server**, next to the other Lombo-Forge apps, the way the author's is:
+  [the map](https://github.com/Lombo-Forge/lombo/blob/main/docs/integrate.md).
 
 ## Contributing and licence
 
